@@ -5,7 +5,8 @@ import json, re, html, os, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = "https://www.gadwaty.com"
 SITE = "جدوتي"
-TODAY = "2026-12-21"
+import datetime as _dt
+TODAY = os.environ.get("GDW_DATE") or _dt.date.today().isoformat()
 MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
 
 NAV = [("/", "الرئيسية"), ("/store", "المتجر"), ("/store/tech", "المشروعات التقنية"),

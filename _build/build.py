@@ -6,19 +6,30 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "con
 from gsite import *
 import pages, calculator
 
+LEGACY_DATE = "2026-12-21"
 ORDER = ["a06_compare", "a01_read_study", "a02_npv_irr", "a03_payback_breakeven", "a04_sensitivity",
          "a05_market_sizing", "a07_nupco", "a08_mistakes"]
 
 def load():
-    arts = []
-    for m in ORDER:
+    """يكتشف كل ملفات content/a*.py، وينشر فقط ما تاريخه <= اليوم (النشر المجدول)."""
+    arts, held = [], []
+    cdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "content")
+    for f in sorted(glob.glob(os.path.join(cdir, "a*.py"))):
+        m = os.path.splitext(os.path.basename(f))[0]
         mod = importlib.import_module(m)
         a = dict(mod.META)
+        a["date"] = a.get("date") or LEGACY_DATE
+        if a["date"] > TODAY:
+            held.append((a["date"], a["slug"]))
+            continue
         a["body"] = mod.body()
-        a["date"] = a.get("date", TODAY)
         a["mins"] = read_min(a["body"])
         a["wc"] = words(a["body"])
+        a["_o"] = ORDER.index(m) if m in ORDER else 99
         arts.append(a)
+    arts.sort(key=lambda a: (a["date"], -a["_o"]), reverse=True)
+    for d, s in sorted(held):
+        print("مجدول:", d, s)
     return arts
 
 HOME_MARK = "<!--blog-teaser-->"
@@ -93,6 +104,12 @@ def sitemap(arts):
 
 def main():
     arts = load()
+    import shutil
+    keep = {a['slug'] for a in arts}
+    bd = os.path.join(ROOT, 'blog')
+    for d in (os.listdir(bd) if os.path.isdir(bd) else []):
+        if os.path.isdir(os.path.join(bd, d)) and d not in keep:
+            shutil.rmtree(os.path.join(bd, d))
     pages.blog_index(arts)
     for a in arts:
         article_page(a, arts)

@@ -156,7 +156,7 @@ ch.forEach(function(b){b.addEventListener('click',function(){ch.forEach(function
     body = (
         '<section class="hero"><div class="wn" style="max-width:1000px"><span class="pill">📚 مدونة جدوتي</span>'
         '<h1>دليل المستثمر الصناعي في السعودية</h1>'
-        f'<p class="lead">{len(arts)} مقالات معمّقة عن قراءة دراسات الجدوى وتقدير الأسواق وتحليل المخاطر، مبنية على أرقام دراساتنا المنشورة وبياناتها الأصلية، لا على كلام عام.</p></div></section>'
+        f'<p class="lead">مقالات معمّقة عن قراءة دراسات الجدوى وتقدير الأسواق وتحليل المخاطر، مبنية على أرقام دراساتنا المنشورة وبياناتها الأصلية، لا على كلام عام.</p></div></section>'
         f'<main class="w" id="bl" style="padding-bottom:10px"><div class="tools"><input id="bq" type="search" placeholder="🔎 ابحث في المقالات: الحساسية، نوبكو، NPV..." aria-label="بحث في المقالات"><div class="chips">{chips}</div></div>'
         f'{featured}<div class="cards c3">{cards}</div><div class="empty">لا توجد مقالات مطابقة لبحثك.</div>'
         '<div class="cta" style="margin-top:34px"><h2>جرّب الحاسبة المجانية</h2><p>احسب NPV وIRR وفترة الاسترداد ونقطة التعادل لمشروعك في دقيقة.</p>'
