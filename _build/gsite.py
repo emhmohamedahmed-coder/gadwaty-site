@@ -6,7 +6,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = "https://www.gadwaty.com"
 SITE = "جدوتي"
 import datetime as _dt
-TODAY = os.environ.get("GDW_DATE") or _dt.date.today().isoformat()
+try:
+    from zoneinfo import ZoneInfo
+    _now = _dt.datetime.now(ZoneInfo("Africa/Cairo"))
+except Exception:
+    _now = _dt.datetime.utcnow() + _dt.timedelta(hours=2)
+TODAY = os.environ.get("GDW_DATE") or _now.date().isoformat()
 MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
 
 NAV = [("/", "الرئيسية"), ("/store", "المتجر"), ("/store/tech", "المشروعات التقنية"),

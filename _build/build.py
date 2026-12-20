@@ -104,6 +104,8 @@ def sitemap(arts):
 
 def main():
     arts = load()
+    if not arts:
+        sys.exit('لا مقالات منشورة، إيقاف البناء لحماية الموقع')
     import shutil
     keep = {a['slug'] for a in arts}
     bd = os.path.join(ROOT, 'blog')
