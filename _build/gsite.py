@@ -15,9 +15,10 @@ TODAY = os.environ.get("GDW_DATE") or _now.date().isoformat()
 NOW_HM = os.environ.get("GDW_TIME") or _now.strftime("%H:%M")
 MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
 
-NAV = [("/", "الرئيسية"), ("/store", "المتجر"), ("/store/tech", "المشروعات التقنية"),
-       ("/blog", "المدونة"), ("/tools/feasibility-calculator", "الحاسبة"),
-       ("/listing", "الخدمات والأسعار"), ("/about", "من نحن"), ("/contact", "تواصل معنا")]
+NAV = [("/", "الرئيسية"), ("/store/", "المتجر"), ("/store/tech/", "المشروعات التقنية"),
+       ("/blog/", "المدونة"), ("/tools/feasibility-calculator/", "الحاسبة"),
+       ("/listing/", "الخدمات والأسعار"), ("/about/", "من نحن"), ("/contact/", "تواصل معنا")]
+OG_IMAGE = "/assets/img/og-gadwaty.png"
 
 CATS = {
     "أساسيات الجدوى": ("#1f5f99", "#0d2a45"),
@@ -36,11 +37,11 @@ def esc(s):
 
 def header(active=""):
     links = "".join(
-        f'<a href="{h}"' + (' class="on"' if h == active else "") + f'>{t}</a>' for h, t in NAV)
+        f'<a href="{h}"' + (' class="on"' if active and h.rstrip("/") == active.rstrip("/") else "") + f'>{t}</a>' for h, t in NAV)
     return f'<header class="gh"><div><b>جدوتي</b>{links}</div></header>'
 
-FOOTER = ('<footer class="gf"><a href="/blog">المدونة</a><a href="/tools/feasibility-calculator">الحاسبة</a>'
-          '<a href="/methodology">منهجيتنا</a><a href="/privacy-policy">سياسة الخصوصية</a><a href="/terms">الشروط والأحكام</a><br>'
+FOOTER = ('<footer class="gf"><a href="/blog/">المدونة</a><a href="/tools/feasibility-calculator/">الحاسبة</a>'
+          '<a href="/methodology/">منهجيتنا</a><a href="/privacy-policy/">سياسة الخصوصية</a><a href="/terms/">الشروط والأحكام</a><br>'
           '<a href="https://payhip.com/GADWATY">متجر Payhip</a><a href="https://g-adwa.com">المحاكاة</a>'
           '<a href="https://x.com/Derasat_Gadwa">X</a><a href="mailto:connect@gadwaty.com">connect@gadwaty.com</a><br>'
           '© جدوتي GADWATY — دراسات جدوى للمشاريع في المملكة العربية السعودية</footer>')
@@ -57,7 +58,8 @@ def head(title, desc, path, og_type="website", jsonld=None, extra=""):
             f'<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">'
             f'<meta property="og:type" content="{og_type}"><meta property="og:url" content="{url}">'
             f'<meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="{SITE}">'
-            f'<meta name="twitter:card" content="summary"><meta name="theme-color" content="#12304a">\n'
+            f'<meta property="og:image" content="{DOMAIN}{OG_IMAGE}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{DOMAIN}{OG_IMAGE}"><meta name="theme-color" content="#12304a">\n'
             f'<link rel="stylesheet" href="/assets/css/site.css">{extra}\n{ld}</head><body>')
 
 def write(path, content):

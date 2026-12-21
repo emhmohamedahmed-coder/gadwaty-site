@@ -4,7 +4,7 @@ import sys, os, re, glob, importlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "content"))
 from gsite import *
-import pages, calculator, listing, catalog
+import pages, calculator, listing, catalog, seo
 
 LEGACY_DATE = "2026-12-21"
 ORDER = ["a06_compare", "a01_read_study", "a02_npv_irr", "a03_payback_breakeven", "a04_sensitivity",
@@ -84,6 +84,7 @@ def patch_existing(arts):
 
 def sitemap(arts):
     urls = []
+    lastmod = {f"/blog/{a['slug']}/": a.get("updated", a["date"]) for a in arts}
     skip = ("_build", "assets")
     for p in sorted(glob.glob(os.path.join(ROOT, "**", "index.html"), recursive=True)):
         rel = os.path.relpath(os.path.dirname(p), ROOT)
@@ -96,7 +97,7 @@ def sitemap(arts):
     # الأولوية: الرئيسية ثم الباقي
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
-        out.append(f"<url><loc>{DOMAIN}{u}</loc><lastmod>{TODAY}</lastmod></url>")
+        out.append(f"<url><loc>{DOMAIN}{u}</loc><lastmod>{lastmod.get(u, TODAY)}</lastmod></url>")
     out.append("</urlset>")
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(out) + "\n")
     open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write(
@@ -137,6 +138,7 @@ def main():
     listing.build()
     patch_existing(arts)
     home_prices()
+    seo.patch_legacy()
     sitemap(arts)
     for a in arts:
         print(f'{a["wc"]:>5} كلمة | {a["mins"]} د | {a["slug"]}')
