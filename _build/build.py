@@ -4,7 +4,7 @@ import sys, os, re, glob, importlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "content"))
 from gsite import *
-import pages, calculator, listing, catalog, seo
+import pages, calculator, listing, catalog, seo, studies
 
 LEGACY_DATE = "2026-12-21"
 ORDER = ["a06_compare", "a01_read_study", "a02_npv_irr", "a03_payback_breakeven", "a04_sensitivity",
@@ -62,7 +62,7 @@ def patch_existing(arts):
     n = 0
     for p in glob.glob(os.path.join(ROOT, "**", "index.html"), recursive=True) + [os.path.join(ROOT, "404.html")]:
         rel = os.path.relpath(p, ROOT)
-        if rel.startswith("_build") or rel.startswith("blog") or rel.startswith("tools") or rel in (
+        if rel.startswith("_build") or rel.startswith("blog") or rel.startswith("tools") or rel.startswith("studies") or rel in (
                 "privacy-policy/index.html", "terms/index.html", "methodology/index.html", "about/index.html"):
             continue
         s = open(p, encoding="utf-8").read()
@@ -82,10 +82,15 @@ def patch_existing(arts):
             n += 1
     print("صفحات محدّثة:", n)
 
+def studies_urls():
+    d = os.path.join(ROOT, 'studies')
+    return [f'/studies/{x}/' for x in os.listdir(d)] if os.path.isdir(d) else []
+
 def sitemap(arts):
     urls = []
     lastmod = {f"/blog/{a['slug']}/": a.get("updated", a["date"]) for a in arts}
     skip = ("_build", "assets")
+    lastmod.update({u: catalog.CAT_DATE for u in studies_urls()})
     for p in sorted(glob.glob(os.path.join(ROOT, "**", "index.html"), recursive=True)):
         rel = os.path.relpath(os.path.dirname(p), ROOT)
         if rel.split(os.sep)[0] in skip:
@@ -135,6 +140,7 @@ def main():
         article_page(a, arts)
     calculator.build()
     pages.privacy(); pages.terms(); pages.methodology(); pages.about()
+    studies.build()
     listing.build()
     patch_existing(arts)
     home_prices()

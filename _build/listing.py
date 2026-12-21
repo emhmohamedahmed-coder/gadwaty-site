@@ -2,6 +2,7 @@
 """يبني صفحة /listing (الخدمات والأسعار) من catalog.py ليطابق متجر Payhip."""
 from gsite import *
 import catalog as C
+import studies as ST
 
 CSS = """<style>
 .lp{max-width:960px;margin:0 auto;padding:30px 18px 54px;direction:rtl;color:#12304a;line-height:1.9;font-size:17px}
@@ -62,7 +63,7 @@ def build():
     kopts = "".join(f'<option value="{k}">{t}</option>' for k, t, _, _ in C.SECTIONS) + '<option value="apps">التطبيقات والمنصات الرقمية</option>'
     secs = ""
     for key, title, url, items in C.SECTIONS:
-        lis = "".join(f'<li data-p="{p}" data-c="{cap_lo(C.CAPITAL.get(pid))}"><span><a href="https://payhip.com/b/{pid}" target="_blank" rel="noopener">{n}</a>'
+        lis = "".join(f'<li data-p="{p}" data-c="{cap_lo(C.CAPITAL.get(pid))}"><span><a href="{ST.url_of(pid) if key in ST.SECTION_KEYS else "https://payhip.com/b/" + pid}"{"" if key in ST.SECTION_KEYS else " target=\"_blank\" rel=\"noopener\""}>{n}</a>'
                       f'{cap_txt(C.CAPITAL.get(pid)) if key not in ("tools", "free") else ""}</span>{price(p)}</li>'
                       for n, p, pid in items)
         secs += (f'<details data-k="{key}"{" open" if key == "medical" else ""}><summary><span>{title}</span><small>{len(items)} دراسة</small></summary>'

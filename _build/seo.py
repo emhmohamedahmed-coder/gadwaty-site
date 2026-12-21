@@ -77,7 +77,7 @@ def patch_legacy():
     for p in files:
         rel = os.path.relpath(os.path.dirname(p), ROOT) if p.endswith("index.html") else "404"
         top = rel.split(os.sep)[0]
-        if top in ("_build", "assets", "blog", "tools", "listing") or rel in GENERATED:
+        if top in ("_build", "assets", "blog", "tools", "listing", "studies") or rel in GENERATED:
             continue
         rel = rel.replace(os.sep, "/")
         s = open(p, encoding="utf-8").read()
