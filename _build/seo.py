@@ -6,6 +6,11 @@ import os, re, glob, json
 from gsite import ROOT, DOMAIN, SITE, OG_IMAGE, breadcrumb_ld, esc
 
 START, END = "<!--gseo-->", "<!--/gseo-->"
+PRODUCT_PAGES = {
+    "store/surgical-caps": [
+        ("مصنع كاب جراحة", "RHQ9O", 250),
+        ("مصنع كاب جراحة طبي", "2FkR8", 250)],
+}
 GENERATED = ("privacy-policy", "terms", "methodology", "about")
 
 
@@ -52,10 +57,18 @@ def _page_ld(rel, s):
     for i, part in enumerate(parts):
         acc += "/" + part
         crumbs.append((_title(s) if i == len(parts) - 1 else names.get(part, part), acc + "/"))
+    extra = []
+    for name, pid, usd in PRODUCT_PAGES.get(rel, []):
+        extra.append({"@context": "https://schema.org", "@type": "Product", "name": "دراسة جدوى " + name,
+                      "description": _desc(s), "brand": {"@type": "Brand", "name": SITE},
+                      "category": "دراسات الجدوى", "image": DOMAIN + OG_IMAGE,
+                      "offers": {"@type": "Offer", "url": "https://payhip.com/b/" + pid, "price": str(usd),
+                                 "priceCurrency": "USD", "availability": "https://schema.org/InStock",
+                                 "seller": {"@id": DOMAIN + "/#org"}}})
     kind = "CollectionPage" if rel in ("store", "store/tech") else ("ContactPage" if rel == "contact" else "WebPage")
     return [{"@context": "https://schema.org", "@type": kind, "url": url, "name": _title(s),
              "description": _desc(s), "inLanguage": "ar", "isPartOf": {"@id": DOMAIN + "/#site"},
-             "publisher": {"@id": DOMAIN + "/#org"}}, breadcrumb_ld(crumbs)]
+             "publisher": {"@id": DOMAIN + "/#org"}}, breadcrumb_ld(crumbs)] + extra
 
 
 def patch_legacy():
