@@ -10,6 +10,7 @@ CSS = """<style>
 .lp .tier{background:#fff;border:1px solid #d7e3f0;border-radius:14px;padding:14px 16px}
 .lp .tier b{display:block;font-size:26px;color:#0b7a5c}.lp .tier span{color:#4f6176;font-size:15px}
 .lp .srch{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #c5d5e6;border-radius:10px;font:inherit;margin:12px 0}
+.lp .flt{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0}.lp .flt select{padding:11px 12px;border:1px solid #c5d5e6;border-radius:10px;font:inherit;background:#fff;color:#12304a}.lp #cnt{color:#53657a;font-size:15px;margin:4px 0}
 .lp details{background:#fff;border:1px solid #d7e3f0;border-radius:14px;margin:12px 0;overflow:hidden}
 .lp summary{cursor:pointer;padding:14px 18px;font-weight:800;font-size:18px;display:flex;justify-content:space-between;gap:10px;list-style:none}
 .lp summary::-webkit-details-marker{display:none}.lp summary small{color:#53657a;font-weight:500;font-size:14px}
@@ -23,9 +24,14 @@ CSS = """<style>
 .lp .note{font-size:14.5px;color:#53657a}.lp li.hide,.lp details.hide{display:none}
 </style>"""
 
-JS = """<script>(function(){var q=document.getElementById('q');if(!q)return;q.addEventListener('input',function(){var v=q.value.trim();
-document.querySelectorAll('.lp details').forEach(function(d){var any=false;d.querySelectorAll('li').forEach(function(li){var m=!v||li.textContent.indexOf(v)>-1;li.classList.toggle('hide',!m);if(m)any=true;});
-d.classList.toggle('hide',!any);if(v&&any)d.open=true;});});})();</script>"""
+JS = """<script>(function(){var q=document.getElementById('q'),fp=document.getElementById('fp'),fk=document.getElementById('fk'),cnt=document.getElementById('cnt');if(!q)return;
+function ok(p,r){if(r==='all')return true;if(r==='free')return p===0;var a=r.split('-');return p>0&&p>=+a[0]&&p<=+a[1];}
+function run(){var v=q.value.trim(),r=fp.value,k=fk.value,tot=0;
+document.querySelectorAll('.lp details').forEach(function(d){var any=false,kd=(k==='all'||d.dataset.k===k);
+d.querySelectorAll('li').forEach(function(li){var m=kd&&(!v||li.textContent.indexOf(v)>-1)&&ok(+li.dataset.p,r);li.classList.toggle('hide',!m);if(m){any=true;tot++;}});
+d.classList.toggle('hide',!any);if(any&&(v||r!=='all'||k!=='all'))d.open=true;});
+cnt.textContent='عدد النتائج: '+tot;}
+[q,fp,fk].forEach(function(e){e.addEventListener('input',run);});run();})();</script>"""
 
 def price(p):
     return '<b class="fr">مجاني</b>' if p == 0 else f"<b>${p}</b>"
@@ -40,14 +46,15 @@ def build():
              ("$500 – $750", "دراسات متكاملة وفرص استثمارية موسّعة")]
     th = "".join(f'<div class="tier"><b>{a}</b><span>{b}</span></div>' for a, b in tiers)
 
+    kopts = "".join(f'<option value="{k}">{t}</option>' for k, t, _, _ in C.SECTIONS) + '<option value="apps">التطبيقات والمنصات الرقمية</option>'
     secs = ""
     for key, title, url, items in C.SECTIONS:
-        lis = "".join(f'<li><a href="https://payhip.com/b/{pid}" target="_blank" rel="noopener">{n}</a>{price(p)}</li>'
+        lis = "".join(f'<li data-p="{p}"><a href="https://payhip.com/b/{pid}" target="_blank" rel="noopener">{n}</a>{price(p)}</li>'
                       for n, p, pid in items)
-        secs += (f'<details{" open" if key == "medical" else ""}><summary><span>{title}</span><small>{len(items)} دراسة</small></summary>'
+        secs += (f'<details data-k="{key}"{" open" if key == "medical" else ""}><summary><span>{title}</span><small>{len(items)} دراسة</small></summary>'
                  f'<ul class="pl">{lis}</ul></details>')
-    app_lis = "".join(f'<li><a href="https://payhip.com/b/{pid}" target="_blank" rel="noopener">{n}</a></li>' for n, pid in C.APPS)
-    secs += (f'<details><summary><span>التطبيقات والمنصات الرقمية</span><small>{len(C.APPS)} دراسة · ${C.APPS_PRICE} للدراسة</small></summary>'
+    app_lis = "".join(f'<li data-p="{C.APPS_PRICE}"><a href="https://payhip.com/b/{pid}" target="_blank" rel="noopener">{n}</a></li>' for n, pid in C.APPS)
+    secs += (f'<details data-k="apps"><summary><span>التطبيقات والمنصات الرقمية</span><small>{len(C.APPS)} دراسة · ${C.APPS_PRICE} للدراسة</small></summary>'
              f'<ul class="apps">{app_lis}</ul><div class="more"><a href="{C.APPS_URL}" target="_blank" rel="noopener">كل دراسات التطبيقات على Payhip</a></div></details>')
 
     body = (f'<section class="hero"><div class="wn"><div class="bc" style="color:#9fb6cb"><a href="/" style="color:#9fb6cb">الرئيسية</a><span>›</span>الخدمات والأسعار</div>'
@@ -56,6 +63,8 @@ def build():
             f'<main class="lp"><h2>شرائح الأسعار</h2><p>تتراوح أسعار الدراسات الجاهزة بين <b>${lo}</b> و<b>${hi}</b> بالدولار الأمريكي. الشراء والتحميل يتمان مباشرة عبر Payhip.</p>'
             f'<div class="tiers">{th}</div>'
             f'<h2>الدراسات الجاهزة ({n_total} دراسة)</h2><input id="q" class="srch" type="search" placeholder="ابحث عن دراسة: قسطرة، تمور، تطبيق توصيل ..." aria-label="بحث في الدراسات">'
+            f'<div class="flt"><select id="fp" aria-label="فلتر السعر"><option value="all">كل الأسعار</option><option value="free">مجاني</option><option value="1-150">حتى $150</option><option value="151-250">$151 – $250</option><option value="251-400">$251 – $400</option><option value="401-1000">$401 فأكثر</option></select>'
+            f'<select id="fk" aria-label="فلتر القسم"><option value="all">كل الأقسام</option>{kopts}</select></div><div id="cnt"></div>'
             f'{secs}'
             f'<p class="note">الأسعار بالدولار الأمريكي وتُدار من متجر Payhip، وقد يطرأ عليها خصم أو تغيير. السعر المعتمد هو الظاهر في صفحة الدراسة عند الشراء.</p>'
             f'<p><a class="b g" href="{C.STORE}" target="_blank" rel="noopener">افتح المتجر الكامل على Payhip</a> <a class="b" href="/store">المعروض في موقعنا</a></p>'
