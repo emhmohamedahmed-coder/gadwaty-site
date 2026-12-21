@@ -1,7 +1,7 @@
-name: Daily publish
+name: Scheduled publish
 on:
   schedule:
-    - cron: "30 4 * * *"   # 06:30 بتوقيت القاهرة شتاءً
+    - cron: "7 * * * *"   # كل ساعة: البناء يحجز كل مقال حتى موعده (06:00 / 18:00 بتوقيت القاهرة)
   workflow_dispatch: {}
   push:
     paths: ["_build/**"]
@@ -20,4 +20,4 @@ jobs:
           git config user.name "Gadwaty"
           git config user.email "connect@gadwaty.com"
           git add -A
-          git diff --cached --quiet || (git commit -m "Daily publish $(date -u +%F)" && git push)
+          git diff --cached --quiet || (git commit -m "Scheduled publish $(date -u +%F)" && git push)

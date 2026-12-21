@@ -19,15 +19,16 @@ def load():
         mod = importlib.import_module(m)
         a = dict(mod.META)
         a["date"] = a.get("date") or LEGACY_DATE
-        if a["date"] > TODAY:
-            held.append((a["date"], a["slug"]))
+        a["time"] = a.get("time") or "06:00"
+        if (a["date"], a["time"]) > (TODAY, NOW_HM):
+            held.append((a["date"] + " " + a["time"], a["slug"]))
             continue
         a["body"] = mod.body()
         a["mins"] = read_min(a["body"])
         a["wc"] = words(a["body"])
         a["_o"] = ORDER.index(m) if m in ORDER else 99
         arts.append(a)
-    arts.sort(key=lambda a: (a["date"], -a["_o"]), reverse=True)
+    arts.sort(key=lambda a: (a["date"], a["time"], -a["_o"]), reverse=True)
     for d, s in sorted(held):
         print("مجدول:", d, s)
     return arts

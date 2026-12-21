@@ -12,6 +12,7 @@ try:
 except Exception:
     _now = _dt.datetime.utcnow() + _dt.timedelta(hours=2)
 TODAY = os.environ.get("GDW_DATE") or _now.date().isoformat()
+NOW_HM = os.environ.get("GDW_TIME") or _now.strftime("%H:%M")
 MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
 
 NAV = [("/", "الرئيسية"), ("/store", "المتجر"), ("/store/tech", "المشروعات التقنية"),
