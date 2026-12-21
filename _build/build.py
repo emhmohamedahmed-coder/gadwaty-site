@@ -4,7 +4,7 @@ import sys, os, re, glob, importlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "content"))
 from gsite import *
-import pages, calculator
+import pages, calculator, listing, catalog
 
 LEGACY_DATE = "2026-12-21"
 ORDER = ["a06_compare", "a01_read_study", "a02_npv_irr", "a03_payback_breakeven", "a04_sensitivity",
@@ -103,6 +103,22 @@ def sitemap(arts):
         "User-agent: *\nAllow: /\nDisallow: /_build/\nSitemap: https://www.gadwaty.com/sitemap.xml\n")
     print("روابط في sitemap:", len(urls))
 
+
+HOME_FEATURED = ["gx6Y8", "7Hxes", "Gnxam", "7GtXW", "v9D6O", "DyQCo", "RG36Z", "48r9V", "p2PkB"]
+
+def home_prices():
+    """يزامن قائمة الأسعار في قسم Payhip بالصفحة الرئيسية مع catalog.py."""
+    byid = {pid: (n, pr) for sec in catalog.SECTIONS for (n, pr, pid) in sec[3]}
+    lis = "".join(f'<li><span>{byid[i][0].replace("مصنع ", "", 1)}</span><b>${byid[i][1]}</b></li>' for i in HOME_FEATURED)
+    total = sum(len(sec[3]) for sec in catalog.SECTIONS if sec[0] != "free") + len(catalog.APPS)
+    path = os.path.join(ROOT, "index.html")
+    s = open(path, encoding="utf-8").read()
+    n = re.sub(r'(<ul class="pl">).*?(</ul>)', lambda m: m.group(1) + lis + m.group(2), s, count=1, flags=re.S)
+    n = re.sub(r"<span>أكثر من \d+ دراسة جدوى</span>", f"<span>أكثر من {total // 10 * 10} دراسة جدوى</span>", n, count=1)
+    if n != s:
+        open(path, "w", encoding="utf-8").write(n)
+    print("أسعار الرئيسية محدّثة")
+
 def main():
     arts = load()
     if not arts:
@@ -118,7 +134,9 @@ def main():
         article_page(a, arts)
     calculator.build()
     pages.privacy(); pages.terms(); pages.methodology(); pages.about()
+    listing.build()
     patch_existing(arts)
+    home_prices()
     sitemap(arts)
     for a in arts:
         print(f'{a["wc"]:>5} كلمة | {a["mins"]} د | {a["slug"]}')
