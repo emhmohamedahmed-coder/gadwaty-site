@@ -47,7 +47,8 @@ FOOTER = ('<footer class="gf"><a href="/blog/">المدونة</a><a href="/tools
           '<a href="https://x.com/Derasat_Gadwa">X</a><a href="mailto:connect@gadwaty.com">connect@gadwaty.com</a><br>'
           '© جدوتي GADWATY — دراسات جدوى للمشاريع في المملكة العربية السعودية</footer>')
 
-def head(title, desc, path, og_type="website", jsonld=None, extra=""):
+def head(title, desc, path, og_type="website", jsonld=None, extra="", image=None):
+    img = DOMAIN + (image or OG_IMAGE)
     url = DOMAIN + path
     ld = ""
     for j in (jsonld or []):
@@ -59,8 +60,8 @@ def head(title, desc, path, og_type="website", jsonld=None, extra=""):
             f'<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">'
             f'<meta property="og:type" content="{og_type}"><meta property="og:url" content="{url}">'
             f'<meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="{SITE}">'
-            f'<meta property="og:image" content="{DOMAIN}{OG_IMAGE}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{DOMAIN}{OG_IMAGE}"><meta name="theme-color" content="#12304a">\n'
+            f'<meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{img}"><meta name="theme-color" content="#12304a">\n'
             f'<link rel="stylesheet" href="/assets/css/site.css">{extra}\n{ld}</head><body>')
 
 def write(path, content):
@@ -84,8 +85,8 @@ def words(h):
 def read_min(h):
     return max(3, round(words(h) / 170))
 
-def page(path, title, desc, body, active="", jsonld=None, extra="", og_type="website"):
-    out = head(title, desc, path, og_type, jsonld, extra) + header(active) + body + FOOTER + "</body></html>"
+def page(path, title, desc, body, active="", jsonld=None, extra="", og_type="website", image=None):
+    out = head(title, desc, path, og_type, jsonld, extra, image) + header(active) + body + FOOTER + "</body></html>"
     write(path, out)
 
 def card(a):
@@ -138,4 +139,4 @@ def article_page(a, all_arts):
         f'<a class="btn" href="{cta_h}">{cta_b}</a><a class="btn o" href="/contact">تواصل معنا</a></div>'
         f'<p class="disc">المحتوى لأغراض معلوماتية وتعليمية ولا يُعدّ استشارة مالية أو قانونية. الأرقام المصنّفة «توضيحية» أمثلة لشرح الفكرة وليست توقعات سوقية. '
         f'راجع <a href="/terms/">الشروط والأحكام</a>.</p></main>')
-    page(url, a["title"] + " | جدوتي", a["desc"], html_body, active="/blog", jsonld=ld, og_type="article")
+    page(url, a["title"] + " | جدوتي", a["desc"], html_body, active="/blog", jsonld=ld, og_type="article", image=a.get("image"))
