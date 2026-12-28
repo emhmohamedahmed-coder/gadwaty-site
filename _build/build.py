@@ -4,7 +4,7 @@ import sys, os, re, glob, importlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "content"))
 from gsite import *
-import pages, calculator, listing, catalog, seo, studies
+import pages, calculator, listing, catalog, seo, studies, analytics
 
 LEGACY_DATE = "2026-12-21"
 ORDER = ["a06_compare", "a01_read_study", "a02_npv_irr", "a03_payback_breakeven", "a04_sensitivity",
@@ -145,6 +145,7 @@ def main():
     patch_existing(arts)
     home_prices()
     seo.patch_legacy()
+    analytics.patch()
     sitemap(arts)
     for a in arts:
         print(f'{a["wc"]:>5} كلمة | {a["mins"]} د | {a["slug"]}')
