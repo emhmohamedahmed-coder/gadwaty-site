@@ -27,6 +27,7 @@ CATS = {
     "منهجية": ("#4b5fa8", "#12304a"),
     "قصص من الميدان": ("#5b4fa0", "#1b2a5c"),
     "مشروعات تقنية": ("#0b7a5c", "#0f3557"),
+    "مطاعم ومقاهي": ("#a8482a", "#4a1f2e"),
 }
 
 def ar_date(iso):
@@ -124,8 +125,8 @@ def article_page(a, all_arts):
         "mainEntityOfPage": DOMAIN + url, "articleSection": a["cat"],
         "author": {"@type": "Organization", "name": "جدوتي (GADWATY)", "url": DOMAIN + "/about/"},
         "publisher": {"@type": "Organization", "name": "جدوتي (GADWATY)", "url": DOMAIN + "/"},
-        "wordCount": words(body)},
-        breadcrumb_ld([("الرئيسية", "/"), ("المدونة", "/blog/"), (a["title"], url)])]
+        "wordCount": words(body), **a.get("article_ld", {})},
+        breadcrumb_ld([("الرئيسية", "/"), ("المدونة", "/blog/"), (a["title"], url)])] + a.get("ld", [])
     html_body = (
         f'<section class="hero"><div class="wn"><div class="bc" style="color:#9fb6cb"><a href="/" style="color:#9fb6cb">الرئيسية</a><span>›</span>'
         f'<a href="/blog/" style="color:#9fb6cb">المدونة</a><span>›</span>{a["cat"]}</div>'
