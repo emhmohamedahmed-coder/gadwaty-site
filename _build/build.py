@@ -4,7 +4,7 @@ import sys, os, re, glob, importlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "content"))
 from gsite import *
-import pages, calculator, listing, catalog, seo, studies, analytics
+import pages, calculator, listing, catalog, seo, studies, analytics, links
 
 LEGACY_DATE = "2026-12-21"
 ORDER = ["a06_compare", "a01_read_study", "a02_npv_irr", "a03_payback_breakeven", "a04_sensitivity",
@@ -90,12 +90,15 @@ def sitemap(arts):
     urls = []
     lastmod = {f"/blog/{a['slug']}/": a.get("updated", a["date"]) for a in arts}
     skip = ("_build", "assets")
+    indexable = {studies.url_of(p) for p in studies.INDEXABLE}
     lastmod.update({u: catalog.CAT_DATE for u in studies_urls()})
     for p in sorted(glob.glob(os.path.join(ROOT, "**", "index.html"), recursive=True)):
         rel = os.path.relpath(os.path.dirname(p), ROOT)
         if rel.split(os.sep)[0] in skip:
             continue
         loc = "/" if rel == "." else "/" + rel.replace(os.sep, "/") + "/"
+        if loc.startswith("/studies/") and loc not in indexable:
+            continue
         if loc == "/privacy-dirasat-jadwa/":
             continue
         urls.append(loc)
@@ -145,6 +148,7 @@ def main():
     patch_existing(arts)
     home_prices()
     seo.patch_legacy()
+    links.patch()
     analytics.patch()
     sitemap(arts)
     for a in arts:

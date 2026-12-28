@@ -13,6 +13,10 @@ STORE_PAGES = {
 }
 # الأقسام التي تُبنى لها صفحات (التطبيقات والأدوات خارجها عمدًا: صفحاتها ستكون متشابهة جدًا)
 SECTION_KEYS = ("medical", "opps", "food", "industry", "services", "free")
+# صفحات الدراسات مولّدة من قالب واحد ومحتواها قصير، فهي مخفية عن محركات البحث (noindex) وخارج sitemap
+# إلى أن يُكتب لها محتوى خاص. لإظهار صفحة أضف معرّفها هنا، مثل: INDEXABLE = {"RG36Z"}
+INDEXABLE = set()
+NOINDEX = '<meta name="robots" content="noindex,follow">'
 AS_IS = ("دراسة", "ملف", "مقارنة", "فرصة", "فرص")
 
 CSS = """<style>
@@ -133,6 +137,6 @@ def build():
                "offers": {"@type": "Offer", "url": "https://payhip.com/b/" + pid, "price": str(p), "priceCurrency": "USD",
                           "availability": "https://schema.org/InStock", "seller": {"@id": DOMAIN + "/#org"}}},
               breadcrumb_ld([("الرئيسية", "/"), ("الخدمات والأسعار", "/listing/"), (name, path)])]
-        page(path, h1 + " | جدوتي", desc, body, active="/listing", jsonld=ld, extra=CSS, og_type="website")
+        page(path, h1 + " | جدوتي", desc, body, active="/listing", jsonld=ld, extra=CSS + ("" if pid in INDEXABLE else NOINDEX), og_type="website")
         n += 1
     print("صفحات الدراسات:", n)
