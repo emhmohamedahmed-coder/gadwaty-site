@@ -36,7 +36,7 @@ def load():
 HOME_MARK = "<!--blog-teaser-->"
 
 def home_teaser(arts):
-    pick = [a for a in arts if a["slug"] in ("medical-projects-compared", "sensitivity-analysis", "market-sizing-import-data-hs-codes")]
+    pick = arts[:3]  # أحدث ثلاثة مقالات منشورة (arts مرتبة من الأحدث)
     cards = ""
     for a in pick:
         c1, c2 = CATS[a["cat"]]
@@ -51,7 +51,7 @@ def home_teaser(arts):
             '.hb-b{padding:12px 18px 16px;display:flex;flex-direction:column;gap:6px;flex:1}.hb-b h3{margin:0;font-size:17.5px;line-height:1.7}.hb-b p{margin:0;font-size:14.5px;color:#53657a;line-height:1.85}.hb-b span{margin-top:auto;color:#2f6aa3;font-weight:800;font-size:14px}'
             '.hb-m{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.hb-m a{display:inline-block;font-weight:800;padding:10px 22px;border-radius:10px;text-decoration:none}'
             '.hb-m .p{background:#0b7a5c;color:#fff}.hb-m .s{border:2px solid #12304a;color:#12304a}</style>'
-            '<section class="hb"><h2>من مدونة جدوتي</h2><p class="sb">مقالات مبنية على أرقام دراساتنا المنشورة: كيف تقرأ دراسة، وكيف تختبر مشروعك، وكيف تقدّر السوق.</p>'
+            '<section class="hb"><h2>من مدونة جدوتي</h2><p class="sb">أحدث مقالاتنا: قصص من ملفات عمل حقيقية، وأساسيات الجدوى، وقراءات في السوق السعودي.</p>'
             f'<div class="hb-g">{cards}</div><div class="hb-m"><a class="p" href="/blog/">كل المقالات</a><a class="s" href="/tools/feasibility-calculator/">🧮 حاسبة الجدوى المجانية</a></div></section>')
 
 def patch_existing(arts):
@@ -123,7 +123,7 @@ def home_prices():
     path = os.path.join(ROOT, "index.html")
     s = open(path, encoding="utf-8").read()
     n = re.sub(r'(<ul class="pl">).*?(</ul>)', lambda m: m.group(1) + lis + m.group(2), s, count=1, flags=re.S)
-    n = re.sub(r"<span>أكثر من \d+ دراسة جدوى</span>", f"<span>أكثر من {total // 10 * 10} دراسة جدوى</span>", n, count=1)
+    n = re.sub(r"<span>أكثر من \d+ دراسة جدوى</span>", f"<span>أكثر من {max(total // 10 * 10, catalog.STORE_MIN)} دراسة جدوى</span>", n, count=1)
     if n != s:
         open(path, "w", encoding="utf-8").write(n)
     print("أسعار الرئيسية محدّثة")
